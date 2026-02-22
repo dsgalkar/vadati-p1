@@ -12,14 +12,13 @@ class HistoryScreen extends StatefulWidget {
 }
 
 class _HistoryScreenState extends State<HistoryScreen> {
-  List<FileSystemEntity> recordings = [];
+  List<File> recordings = [];
   final AudioPlayer _mainPlayer = AudioPlayer();
 
   String? currentlyPlayingPath;
   PlayerState playerState = PlayerState.stopped;
 
-  // Cache for storing durations separately
-  Map<String, String> durationCache = {};
+  final Map<String, String> durationCache = {};
 
   @override
   void initState() {
@@ -27,6 +26,8 @@ class _HistoryScreenState extends State<HistoryScreen> {
     loadRecordings();
 
     _mainPlayer.onPlayerStateChanged.listen((state) {
+      if (!mounted) return;
+
       setState(() {
         playerState = state;
       });
@@ -39,16 +40,21 @@ class _HistoryScreenState extends State<HistoryScreen> {
 
   Future<void> loadRecordings() async {
     final dir = await getApplicationDocumentsDirectory();
+
     final files = dir
         .listSync()
         .where((file) => file.path.endsWith('.m4a'))
+        .map((file) => File(file.path))
         .toList();
+
+    // Sort newest first
+    files.sort((a, b) =>
+        b.lastModifiedSync().compareTo(a.lastModifiedSync()));
 
     setState(() {
       recordings = files;
     });
 
-    // Preload durations
     for (var file in files) {
       loadDuration(file.path);
     }
@@ -85,7 +91,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
       await _mainPlayer.play(DeviceFileSource(path));
       currentlyPlayingPath = path;
     }
-    setState(() {});
+    if (mounted) setState(() {});
   }
 
   Future<void> shareFile(String path) async {
@@ -94,7 +100,8 @@ class _HistoryScreenState extends State<HistoryScreen> {
 
   Future<void> renameFile(File file) async {
     final controller = TextEditingController(
-        text: file.path.split('/').last.replaceAll(".m4a", ""));
+      text: file.path.split('/').last.replaceAll(".m4a", ""),
+    );
 
     showDialog(
       context: context,
@@ -152,72 +159,105 @@ class _HistoryScreenState extends State<HistoryScreen> {
     );
   }
 
+  String formatDate(DateTime date) {
+    return "${date.day}/${date.month}/${date.year}";
+  }
+
   @override
   void dispose() {
     _mainPlayer.dispose();
     super.dispose();
   }
 
-  @override
+    @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text("History")),
-      body: recordings.isEmpty
-          ? const Center(child: Text("No recordings yet"))
-          : ListView.builder(
-              itemCount: recordings.length,
-              itemBuilder: (context, index) {
-                final file = recordings[index] as File;
+      body: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 20),
+        child: recordings.isEmpty
+            ? const Center(
+                child: Text(
+                  "No recordings yet",
+                  style: TextStyle(
+                    fontSize: 18,
+                    color: Colors.grey,
+                  ),
+                ),
+              )
+            : ListView.builder(
+                itemCount: recordings.length,
+                itemBuilder: (context, index) {
+                  final file = recordings[index];
+                  final fileName =
+                      file.path.split('/').last.replaceAll(".m4a", "");
+                  final modifiedDate =
+                      formatDate(file.lastModifiedSync());
 
-                final isPlaying = currentlyPlayingPath == file.path &&
-                    playerState == PlayerState.playing;
-
-                return Card(
-                  margin: const EdgeInsets.symmetric(
-                      horizontal: 10, vertical: 6),
-                  child: ListTile(
-                    title: Text(
-                      file.path.split('/').last,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                    subtitle: Text(
-                      durationCache[file.path] ?? "Loading...",
-                    ),
-                    leading: IconButton(
-                      icon: Icon(
-                        isPlaying ? Icons.stop : Icons.play_arrow,
-                      ),
-                      onPressed: () => togglePlay(file.path),
-                    ),
-                    trailing: PopupMenuButton<String>(
-                      onSelected: (value) {
-                        if (value == "share") {
-                          shareFile(file.path);
-                        } else if (value == "rename") {
-                          renameFile(file);
-                        } else if (value == "delete") {
-                          deleteFile(file);
-                        }
-                      },
-                      itemBuilder: (context) => const [
-                        PopupMenuItem(
-                          value: "share",
-                          child: Text("Share"),
-                        ),
-                        PopupMenuItem(
-                          value: "rename",
-                          child: Text("Rename"),
-                        ),
-                        PopupMenuItem(
-                          value: "delete",
-                          child: Text("Delete"),
+                  return Container(
+                    margin: const EdgeInsets.only(bottom: 16),
+                    padding: const EdgeInsets.all(20),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(18),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.grey.withOpacity(0.15),
+                          blurRadius: 12,
+                          offset: const Offset(0, 6),
                         ),
                       ],
                     ),
-                  ),
-                );
-              },
-            ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          fileName,
+                          style: const TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                        const SizedBox(height: 6),
+                        Text(
+                          modifiedDate,
+                          style: const TextStyle(color: Colors.grey),
+                        ),
+                        const SizedBox(height: 10),
+
+                        Row(
+                          children: [
+                            IconButton(
+                              icon: Icon(
+                                currentlyPlayingPath == file.path &&
+                                        playerState ==
+                                            PlayerState.playing
+                                    ? Icons.stop
+                                    : Icons.play_arrow,
+                              ),
+                              onPressed: () => togglePlay(file.path),
+                            ),
+                            IconButton(
+                              icon: const Icon(Icons.share),
+                              onPressed: () => shareFile(file.path),
+                            ),
+                            IconButton(
+                              icon: const Icon(Icons.edit),
+                              onPressed: () => renameFile(file),
+                            ),
+                            IconButton(
+                              icon: const Icon(Icons.delete,
+                                  color: Colors.red),
+                              onPressed: () => deleteFile(file),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  );
+                },
+              ),
+      ),
     );
   }
 }

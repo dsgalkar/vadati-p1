@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'screens/home_screen.dart';
+import 'utils/topics.dart';
+import 'screens/history_screen.dart';
 
 void main() {
   runApp(const VadatiApp());
@@ -11,12 +13,32 @@ class VadatiApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Vadati',
       debugShowCheckedModeBanner: false,
+      title: 'Vadati',
       theme: ThemeData(
-        primarySwatch: Colors.deepPurple,
+        scaffoldBackgroundColor: const Color(0xFFF5F6FA),
+        primaryColor: const Color(0xFF6C63FF),
+        elevatedButtonTheme: ElevatedButtonThemeData(
+          style: ElevatedButton.styleFrom(
+            backgroundColor: const Color(0xFF6C63FF),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(12),
+            ),
+          ),
+        ),
+        appBarTheme: const AppBarTheme(
+          backgroundColor: Color(0xFF6C63FF),
+          foregroundColor: Colors.white,
+          centerTitle: true,
+          elevation: 0,
+        ),
       ),
-      home: const HomeScreen(),
+      initialRoute: '/',
+      routes: {
+        '/': (context) => const HomeScreen(),
+        '/topic': (context) => const TopicScreen(),
+        '/history': (context) => const HistoryScreen(),
+      },
     );
   }
 }

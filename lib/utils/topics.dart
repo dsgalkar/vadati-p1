@@ -1,3 +1,7 @@
+import 'dart:math';
+import 'package:flutter/material.dart';
+import '../screens/practice_screen.dart';
+
 class Topics {
   static List<String> list = [
     "Impact of AI on society",
@@ -7,8 +11,6 @@ class Topics {
     "Social media effects",
     "Role of youth in nation building",
     "Importance of public speaking",
-
-    // ===== Added Topics =====
     "Importance of time management",
     "Online learning vs classroom learning",
     "Role of technology in education",
@@ -59,153 +61,128 @@ class Topics {
     "Role of media in society",
     "Importance of ethical hacking",
     "Future of smart cities",
-    "Is perfection achievable",
-    "Power of positive thinking",
-    "Importance of self confidence",
-    "How to overcome fear",
-    "Role of failure in success",
-    "Importance of patience",
-    "Is success luck or hard work",
-    "Morning routine of successful people",
-    "Importance of lifelong learning",
-    "Role of innovation in progress",
-    "Should students do part time jobs",
-    "Impact of peer pressure",
-    "Importance of good habits",
-    "Role of discipline in success",
-    "Is multitasking effective",
-    "Importance of networking skills",
-    "Future of human computer interaction",
-    "Is technology making us lazy",
-    "Role of ethics in technology",
-    "Importance of problem solving skills",
-    "Future of augmented reality",
-    "Is virtual reality the future",
-    "Impact of automation on jobs",
-    "Importance of data privacy",
-    "Role of open source software",
-    "Future of cloud computing",
-    "Is 5G safe",
-    "Impact of big data",
-    "Importance of digital detox",
-    "Role of creativity in success",
-    "Is competition necessary",
-    "Importance of adaptability",
-    "Future of transportation",
-    "Self learning vs classroom learning",
-    "Importance of emotional intelligence",
-    "Role of empathy in leadership",
-    "Is money equal to happiness",
-    "Importance of gratitude",
-    "Role of habits in personality",
-    "Future of wearable technology",
-    "Is space tourism realistic",
-    "Importance of volunteering",
-    "Role of youth in climate action",
-    "Future of renewable energy",
-    "Is nuclear energy safe",
-    "Importance of biodiversity",
-    "Role of public transport",
-    "Future of autonomous vehicles",
-    "Is online shopping better than offline",
-    "Importance of customer service",
-    "Role of branding in business",
-    "Future of digital marketing",
-    "Is influencer marketing effective",
-    "Importance of personal branding",
-    "Role of storytelling in communication",
-    "Future of artificial general intelligence",
-    "Is human attention span decreasing",
-    "Importance of focus in deep work",
-    "Role of curiosity in learning",
-    "Future of education in India",
-    "Is homework useful",
-    "Importance of practical learning",
-    "Role of internships in career",
-    "Future of freelancing",
-    "Is job security a myth",
-    "Importance of risk taking",
-    "Role of failure stories in motivation",
-    "Future of entrepreneurship",
-    "Is MBA necessary for business",
-    "Importance of negotiation skills",
-    "Role of body language in speaking",
-    "Future of public speaking",
-    "Is stage fear common",
-    "Importance of voice modulation",
-    "Role of storytelling in speeches",
-    "Future of AI assistants",
-    "Is technology reducing human interaction",
-    "Importance of digital minimalism",
-    "Role of habits in productivity",
-    "Future of hybrid work",
-    "Is work life balance possible",
-    "Importance of sleep for students",
-    "Role of nutrition in performance",
-    "Future of personalized medicine",
-    "Is genetic engineering ethical",
-    "Importance of vaccination awareness",
-    "Role of public health systems",
-    "Future of telemedicine",
-    "Is online consultation reliable",
-    "Importance of first impressions",
-    "Role of confidence in interviews",
-    "Future of recruitment with AI",
-    "Is resume more important than skills",
-    "Importance of portfolio projects",
-    "Role of GitHub for developers",
-    "Future of full stack development",
-    "Is Flutter better than native",
-    "Importance of clean code",
-    "Role of debugging skills",
-    "Future of low code platforms",
-    "Is programming difficult to learn",
-    "Importance of consistency",
-    "Role of mindset in success",
-    "Future of human creativity",
-    "Is AI a threat to humanity",
-    "Importance of responsible innovation",
-    "Role of regulation in technology",
-    "Future of digital payments",
-    "Is cashless economy safe",
-    "Importance of financial planning",
-    "Role of savings in student life",
-    "Future of global economy",
-    "Is remote work here to stay",
-    "Importance of adaptability in careers",
-    "Role of mentors in success",
-    "Future of skill based education",
-    "Is degree more important than skills",
-    "Importance of continuous improvement",
-    "Role of feedback in growth",
-    "Future of human collaboration with AI",
-    "Is technology making life easier",
-    "Importance of purpose in life",
-    "Role of passion in career",
-    "Future of personal development",
-    "Is success subjective",
-    "Importance of self reflection",
-    "Role of daily journaling",
-    "Future of habit tracking apps",
-    "Is motivation overrated",
-    "Importance of discipline over motivation",
-    "Role of routines in productivity",
-    "Future of smart homes",
-    "Is Internet of Things secure",
-    "Importance of digital literacy",
-    "Role of cyber awareness",
-    "Future of ethical AI",
-    "Is human oversight necessary in AI",
-    "Importance of sustainability",
-    "Role of green technology",
-    "Future of eco friendly cities",
-    "Is minimalism beneficial",
-    "Importance of mindful living",
-    "Role of gratitude in happiness",
-    "Future of human potential",
-    "Is fear necessary for growth",
-    "Importance of courage in life",
-    "Role of persistence in achievement",
-    "Future of youth leadership",
   ];
+}
+
+class TopicScreen extends StatefulWidget {
+  const TopicScreen({super.key});
+
+  @override
+  State<TopicScreen> createState() => _TopicScreenState();
+}
+
+class _TopicScreenState extends State<TopicScreen> {
+  String currentTopic = Topics.list.first;
+
+  void generateTopic() {
+    final random = Random();
+    setState(() {
+      currentTopic =
+          Topics.list[random.nextInt(Topics.list.length)];
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text("Your Topic"),
+      ),
+      body: Center(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 24),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              // Topic Card
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(30),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(20),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.grey.withOpacity(0.15),
+                      blurRadius: 15,
+                      offset: const Offset(0, 6),
+                    ),
+                  ],
+                ),
+                child: Text(
+                  currentTopic,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    fontSize: 22,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+
+              const SizedBox(height: 50),
+
+              // Generate Topic Button
+              SizedBox(
+                width: double.infinity,
+                height: 50,
+                child: ElevatedButton(
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: const Color(0xFF6C63FF),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                  ),
+                  onPressed: generateTopic,
+                  child: const Text(
+                    "Generate New Topic",
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontWeight: FontWeight.bold,
+                      fontSize: 16,
+                      letterSpacing: 0.5,
+                    ),
+                  ),
+                ),
+              ),
+
+              const SizedBox(height: 20),
+
+              // Start Speaking Button
+              SizedBox(
+                width: double.infinity,
+                height: 50,
+                child: ElevatedButton(
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: const Color(0xFF6C63FF),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                  ),
+                  onPressed: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) =>
+                            PracticeScreen(topic: currentTopic),
+                      ),
+                    );
+                  },
+                  child: const Text(
+                    "Start Speaking",
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontWeight: FontWeight.bold,
+                      fontSize: 16,
+                      letterSpacing: 0.5,
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
 }
